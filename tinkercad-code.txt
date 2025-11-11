@@ -1,0 +1,68 @@
+// Smart Waste Bin - SINGLE CIRCUIT FOR ALL BINS
+int distance = 0;
+int gas = 0;
+
+// ★★★ CHANGE ONLY THIS LINE FOR DIFFERENT BINS ★★★
+String bin_id = "BIN001"; // Change to BIN002, BIN003, etc.
+
+long readUltrasonicDistance(int triggerPin, int echoPin)
+{
+  pinMode(triggerPin, OUTPUT);
+  digitalWrite(triggerPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(triggerPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(triggerPin, LOW);
+  pinMode(echoPin, INPUT);
+  return pulseIn(echoPin, HIGH);
+}
+
+void setup()
+{
+  pinMode(A0, INPUT);
+  pinMode(4, OUTPUT); // Red LED - Overflow
+  pinMode(3, OUTPUT); // Orange LED - Full
+  pinMode(2, OUTPUT); // Green LED - Empty
+  pinMode(5, OUTPUT); // Gas Alert LED
+  Serial.begin(9600);
+}
+
+void loop()
+{
+  // Read sensors
+  distance = 0.01723 * readUltrasonicDistance(9, 8);
+  gas = analogRead(A0);
+  
+  // Control LEDs
+  if (distance < 10) {
+    digitalWrite(4, HIGH); // Red - Overflow
+    digitalWrite(3, LOW);
+    digitalWrite(2, LOW);
+  } else if (distance < 20) {
+    digitalWrite(4, LOW);
+    digitalWrite(3, HIGH); // Orange - Full
+    digitalWrite(2, LOW);
+  } else {
+    digitalWrite(2, HIGH); // Green - Empty
+    digitalWrite(4, LOW);
+    digitalWrite(3, LOW);
+  }
+  
+  // Gas alert
+  if (gas > 400) {
+    digitalWrite(5, HIGH);
+  } else {
+    digitalWrite(5, LOW);
+  }
+  
+  // Send data to backend
+  Serial.print("{\"bin_id\":\"");
+  Serial.print(bin_id);
+  Serial.print("\",\"distance\":");
+  Serial.print(distance);
+  Serial.print(",\"gas_level\":");
+  Serial.print(gas);
+  Serial.println("}");
+  
+  delay(2000);
+}
