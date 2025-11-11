@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tinkercad to Backend Bridge</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; }
+        .step { background: #e8f4fd; padding: 15px; margin: 15px 0; border-radius: 8px; border-left: 4px solid #2196F3; }
+        textarea { width: 100%; height: 80px; padding: 10px; border: 2px solid #ddd; border-radius: 5px; font-family: monospace; }
+        button { background: #4CAF50; color: white; border: none; padding: 10px 20px; margin: 5px; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .bin-status { background: #fff3cd; padding: 10px; margin: 10px 0; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 Tinkercad to Backend Bridge</h1>
+        <p>Connect your Tinkercad circuit data to the Smart Waste Bin System</p>
+        
+        <!-- Step 1: Copy from Tinkercad -->
+        <div class="step">
+            <h2>📋 Step 1: Copy Tinkercad Serial Data</h2>
+            <p>1. Run your Tinkercad circuit</p>
+            <p>2. Open Serial Monitor (Bottom panel in Tinkercad)</p>
+            <p>3. Copy the JSON data that looks like this:</p>
+            <textarea id="tinkercadData" placeholder='{"bin_id":"BIN001","distance":15,"gas_level":300}'></textarea>
+        </div>
+
+        <!-- Step 2: Send to Backend -->
+        <div class="step">
+            <h2>📡 Step 2: Send to Backend</h2>
+            <button onclick="sendToBackend()">🚀 Send Tinkercad Data to Backend</button>
+            <button onclick="autoDemo()">🔄 Run Auto Demo</button>
+        </div>
+
+        <div id="status"></div>
+
+        <!-- Step 3: Check Results -->
+        <div class="step">
+            <h2>👀 Step 3: Check System Status</h2>
+            <button onclick="checkAllBins()">📊 Check All Bins Status</button>
+            <div id="binsResult"></div>
+        </div>
+
+        <!-- Quick Test Buttons -->
+        <div class="step">
+            <h2>⚡ Quick Test Scenarios</h2>
+            <button onclick="testOverflow()">🔴 Test Overflow Bin</button>
+            <button onclick="testFull()">🟠 Test Full Bin</button>
+            <button onclick="testEmpty()">🟢 Test Empty Bin</button>
+            <button onclick="testGasAlert()">💨 Test Gas Alert</button>
+        </div>
+    </div>
+
+    <script>
+        // Send Tinkercad data to backend
+        async function sendToBackend() {
+            const dataText = document.getElementById('tinkercadData').value.trim();
+            const statusDiv = document.getElementById('status');
+            
+            if (!dataText) {
+                statusDiv.innerHTML = `<div class="error">Please paste Tinkercad JSON data first</div>`;
+                return;
+            }
+            
+            try {
+                const data = JSON.parse(dataText);
+                
+                const response = await fetch('http://localhost:3000/api/sensor-data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                statusDiv.innerHTML = `
+                    <div class="success">
+                        ✅ <strong>Real Tinkercad Data Sent Successfully!</strong><br>
+                        Bin: ${data.bin_id}<br>
+                        Distance: ${data.distance}cm (LED: ${getLEDColor(data.distance)})<br>
+                        Gas Level: ${data.gas_level} ${data.gas_level > 400 ? '🔴 GAS ALERT!' : '✅ Normal'}<br>
+                        System Status: ${result.bin_status.toUpperCase()}
+                    </div>
+                `;
+                
+                // Auto-check bins after sending data
+                setTimeout(checkAllBins, 1000);
+                
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="error">
+                        ❌ Error: ${error.message}<br>
+                        Make sure your JSON format is correct and backend is running.
+                    </div>
+                `;
+            }
+        }
+
+        // Check all bins status
+        async function checkAllBins() {
+            try {
+                const response = await fetch('http://localhost:3000/api/bins');
+                const bins = await response.json();
+                
+                const resultDiv = document.getElementById('binsResult');
+                resultDiv.innerHTML = '<h3>🏢 Current System Status:</h3>';
+                
+                bins.forEach(bin => {
+                    const statusColor = bin.status === 'overflow' ? '🔴' : 
+                                      bin.status === 'full' ? '🟠' : '🟢';
+                    
+                    const gasAlert = bin.gas_level > 400 ? ' 💨 GAS ALERT!' : '';
+                    
+                    resultDiv.innerHTML += `
+                        <div class="bin-status">
+                            ${statusColor} <strong>${bin.bin_id}</strong> - ${bin.location}<br>
+                            Status: ${bin.status.toUpperCase()} | Distance: ${bin.distance_level}cm | Gas: ${bin.gas_level}${gasAlert}<br>
+                            Last Updated: ${new Date(bin.last_updated).toLocaleTimeString()}
+                        </div>
+                    `;
+                });
+                
+            } catch (error) {
+                document.getElementById('binsResult').innerHTML = `
+                    <div class="error">Error loading bins: ${error.message}</div>
+                `;
+            }
+        }
+
+        // Helper function to show LED color
+        function getLEDColor(distance) {
+            if (distance < 10) return '🔴 RED (Overflow)';
+            if (distance < 20) return '🟠 ORANGE (Full)';
+            return '🟢 GREEN (Empty)';
+        }
+
+        // Test scenarios
+        function testOverflow() {
+            document.getElementById('tinkercadData').value = '{"bin_id":"BIN001","distance":5,"gas_level":600}';
+            sendToBackend();
+        }
+
+        function testFull() {
+            document.getElementById('tinkercadData').value = '{"bin_id":"BIN002","distance":15,"gas_level":350}';
+            sendToBackend();
+        }
+
+        function testEmpty() {
+            document.getElementById('tinkercadData').value = '{"bin_id":"BIN003","distance":35,"gas_level":150}';
+            sendToBackend();
+        }
+
+        function testGasAlert() {
+            document.getElementById('tinkercadData').value = '{"bin_id":"BIN004","distance":25,"gas_level":850}';
+            sendToBackend();
+        }
+
+        // Auto demo mode
+        function autoDemo() {
+            const demos = [
+                '{"bin_id":"BIN001","distance":5,"gas_level":600}',
+                '{"bin_id":"BIN002","distance":15,"gas_level":300}',
+                '{"bin_id":"BIN003","distance":35,"gas_level":150}',
+                '{"bin_id":"BIN004","distance":8,"gas_level":750}',
+                '{"bin_id":"BIN005","distance":18,"gas_level":200}'
+            ];
+            
+            let index = 0;
+            statusDiv.innerHTML = `<div class="success">🔄 Auto Demo Started - Showing different bin states every 5 seconds...</div>`;
+            
+            const interval = setInterval(() => {
+                if (index < demos.length) {
+                    document.getElementById('tinkercadData').value = demos[index];
+                    sendToBackend();
+                    index++;
+                } else {
+                    clearInterval(interval);
+                    statusDiv.innerHTML = `<div class="success">✅ Auto Demo Completed!</div>`;
+                }
+            }, 5000);
+        }
+
+        // Load initial bins status
+        checkAllBins();
+    </script>
+</body>
+</html>

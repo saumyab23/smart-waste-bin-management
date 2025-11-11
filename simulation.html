@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Waste Bin Simulator</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .bin { margin: 10px; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .controls { margin: 10px 0; }
+        button { padding: 8px 15px; margin: 5px; cursor: pointer; }
+        .status-empty { background: #d4edda; }
+        .status-medium { background: #fff3cd; }
+        .status-full { background: #f8d7da; }
+        .status-overflow { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <h2>🏢 Waste Bin Simulator (Tinkercad Replacement)</h2>
+    
+    <div class="controls">
+        <h3>Simulate Bin Sensor Data</h3>
+        <label>Select Bin: </label>
+        <select id="binSelect">
+            <option value="BIN001">BIN001 - Central Park</option>
+            <option value="BIN002">BIN002 - Shopping Mall</option>
+            <option value="BIN003">BIN003 - Main Street</option>
+            <option value="BIN004">BIN004 - Bus Stand</option>
+            <option value="BIN005">BIN005 - School Road</option>
+        </select>
+        
+        <br><br>
+        
+        <label>Distance Level (cm): </label>
+        <input type="range" id="distanceSlider" min="0" max="50" value="25">
+        <span id="distanceValue">25 cm</span>
+        
+        <br><br>
+        
+        <label>Gas Level: </label>
+        <input type="range" id="gasSlider" min="0" max="1000" value="200">
+        <span id="gasValue">200</span>
+        
+        <br><br>
+        
+        <button onclick="sendSensorData()">📡 Send Sensor Data to Backend</button>
+        <button onclick="autoSimulate()">🔄 Auto Simulate Changes</button>
+    </div>
+
+    <div id="response" style="margin: 20px 0; padding: 10px; background: #f8f9fa;"></div>
+
+    <script>
+        const distanceSlider = document.getElementById('distanceSlider');
+        const gasSlider = document.getElementById('gasSlider');
+        const distanceValue = document.getElementById('distanceValue');
+        const gasValue = document.getElementById('gasValue');
+
+        distanceSlider.oninput = function() {
+            distanceValue.textContent = this.value + ' cm';
+        }
+
+        gasSlider.oninput = function() {
+            gasValue.textContent = this.value;
+        }
+
+        async function sendSensorData() {
+            const binId = document.getElementById('binSelect').value;
+            const distance = parseInt(distanceSlider.value);
+            const gasLevel = parseInt(gasSlider.value);
+
+            try {
+                const response = await fetch('http://localhost:3000/api/sensor-data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        bin_id: binId,
+                        distance: distance,
+                        gas_level: gasLevel
+                    })
+                });
+
+                const result = await response.json();
+                document.getElementById('response').innerHTML = `
+                    <strong>✅ Data Sent Successfully!</strong><br>
+                    Bin: ${binId}<br>
+                    Distance: ${distance} cm<br>
+                    Gas Level: ${gasLevel}<br>
+                    Status: ${result.bin_status}<br>
+                    <small>Time: ${new Date().toLocaleTimeString()}</small>
+                `;
+            } catch (error) {
+                document.getElementById('response').innerHTML = `
+                    <strong>❌ Error:</strong> ${error.message}<br>
+                    Make sure your backend server is running on port 3000
+                `;
+            }
+        }
+
+        function autoSimulate() {
+            // Simulate random sensor data changes
+            setInterval(() => {
+                const randomBin = 'BIN00' + (Math.floor(Math.random() * 5) + 1);
+                const randomDistance = Math.floor(Math.random() * 50);
+                const randomGas = Math.floor(Math.random() * 1000);
+                
+                document.getElementById('binSelect').value = randomBin;
+                distanceSlider.value = randomDistance;
+                gasSlider.value = randomGas;
+                distanceValue.textContent = randomDistance + ' cm';
+                gasValue.textContent = randomGas;
+                
+                sendSensorData();
+            }, 5000); // Send every 5 seconds
+        }
+    </script>
+</body>
+</html>

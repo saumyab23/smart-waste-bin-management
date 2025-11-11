@@ -1,0 +1,225 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f5f5;
+}
+
+.header {
+    background: #2c3e50;
+    color: white;
+    padding: 1rem;
+    text-align: center;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h1 {
+    margin: 0;
+}
+
+.logout-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: #c0392b;
+}
+
+.nav {
+    background: #34495e;
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.nav button {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.nav button:hover {
+    background: #2980b9;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.dashboard {
+    display: none;
+}
+
+.active {
+    display: block;
+}
+
+.bins-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.bin-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    border-left: 8px solid #27ae60;
+    transition: transform 0.3s ease;
+}
+
+.bin-card:hover {
+    transform: translateY(-5px);
+}
+
+.bin-card.overflow {
+    border-left-color: #e74c3c;
+    background: linear-gradient(135deg, #ffeaea 0%, #ffd1d1 100%);
+    animation: pulse 2s infinite;
+}
+
+.bin-card.full {
+    border-left-color: #f39c12;
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+}
+
+.bin-card.medium {
+    border-left-color: #f1c40f;
+    background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+}
+
+.bin-card.empty {
+    border-left-color: #27ae60;
+    background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(231, 76, 60, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+}
+
+.bin-id {
+    font-weight: bold;
+    font-size: 1.3rem;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.bin-location {
+    color: #7f8c8d;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.bin-status {
+    margin: 1rem 0;
+    padding: 0.5rem;
+    border-radius: 5px;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.status-empty { background: #27ae60; }
+.status-medium { background: #f1c40f; }
+.status-full { background: #f39c12; }
+.status-overflow { 
+    background: #e74c3c; 
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0.7; }
+}
+
+.bin-details {
+    background: #f8f9fa;
+    padding: 0.8rem;
+    border-radius: 5px;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.bin-details div {
+    margin: 0.3rem 0;
+}
+
+.alert-badge {
+    background: #e74c3c;
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    display: inline-block;
+    margin-left: 0.5rem;
+    animation: blink 1s infinite;
+}
+
+.gas-alert {
+    background: #8e44ad;
+    animation: blink 0.5s infinite;
+}
+
+.action-btn {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 0.3rem;
+    font-size: 0.9rem;
+}
+
+.action-btn:hover {
+    background: #2980b9;
+}
+
+.action-btn.success {
+    background: #27ae60;
+}
+
+.action-btn.success:hover {
+    background: #219653;
+}
+
+.driver-card, .task-card {
+    background: white;
+    padding: 1rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    margin: 1rem 0;
+    border-left: 5px solid #3498db;
+}
+
+.no-data {
+    text-align: center;
+    color: #7f8c8d;
+    padding: 2rem;
+    background: white;
+    border-radius: 8px;
+    margin: 1rem 0;
+}

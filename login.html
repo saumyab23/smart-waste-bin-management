@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Waste Bin</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1>🗑️ Smart Waste Bin</h1>
+            <h2>Login to System</h2>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username:</label>
+                    <input type="text" id="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password:</label>
+                    <input type="password" id="password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Role:</label>
+                    <select id="role" required>
+                        <option value="">Select Role</option>
+                        <option value="user">Public User</option>
+                        <option value="municipal">Municipal Officer</option>
+                        <option value="driver">Driver</option>
+                    </select>
+                </div>
+                
+                <button type="submit">Login</button>
+            </form>
+            
+            <div id="loginMessage" class="message"></div>
+            
+            <div class="demo-accounts">
+                <h3>Demo Accounts:</h3>
+                <p><strong>Public User:</strong> any username/password</p>
+                <p><strong>Municipal Officer:</strong> officer1 / password123</p>
+                <p><strong>Driver:</strong> any username/password</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/app.js"></script>
+</body>
+</html>

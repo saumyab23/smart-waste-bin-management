@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Waste Bin Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="header">
+        <h1>🗑️ Smart Waste Bin Management System</h1>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    
+    <div class="nav">
+        <button onclick="showDashboard('user')">👨‍💼 User View</button>
+        <button onclick="showDashboard('municipal')">🏢 Municipal Office</button>
+        <button onclick="showDashboard('driver')">🚚 Driver View</button>
+        <button onclick="showDashboard('simulator')">🎮 Simulator</button>
+    </div>
+    
+    <div class="container">
+        <!-- User Dashboard -->
+        <div id="user-dashboard" class="dashboard">
+            <h2>User View - Bin Status</h2>
+            <div class="bins-grid" id="user-bins">
+                <!-- Bins will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Municipal Office Dashboard -->
+        <div id="municipal-dashboard" class="dashboard">
+            <h2>Municipal Office - Alert Management</h2>
+            <div id="alert-bins">
+                <!-- Alert bins will be loaded here -->
+            </div>
+            <div id="drivers-list" style="margin-top: 2rem;">
+                <h3>Available Drivers</h3>
+                <!-- Drivers will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Driver Dashboard -->
+        <div id="driver-dashboard" class="dashboard">
+            <h2>Driver Task Management</h2>
+            <div id="driver-tasks">
+                <!-- Driver tasks will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Simulator -->
+        <div id="simulator-dashboard" class="dashboard">
+            <h2>Bin Simulator</h2>
+            <iframe src="simulation.html" width="100%" height="600px" style="border: 1px solid #ccc; border-radius: 8px;"></iframe>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/user.js"></script>
+    <script src="js/municipal.js"></script>
+    <script src="js/driver.js"></script>
+</body>
+</html>
