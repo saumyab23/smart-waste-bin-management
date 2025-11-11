@@ -38,32 +38,38 @@ async function loadMunicipalData() {
             });
         }
         
-        // Load available drivers
-        const driversResponse = await fetch('http://localhost:3000/api/drivers');
+        // Load ALL drivers (both available and busy)
+       // Load ALL drivers (both available and busy)
+const driversResponse = await fetch('http://localhost:3000/api/all-drivers');
         if (!driversResponse.ok) throw new Error('Failed to fetch drivers');
         
         const drivers = await driversResponse.json();
         
         const driversSection = document.getElementById('drivers-list');
-        driversSection.innerHTML = '<h3>👨‍💼 Available Drivers</h3>';
+        driversSection.innerHTML = '<h3>👨‍💼 All Drivers</h3>';
         
         if (drivers.length === 0) {
-            driversSection.innerHTML += '<div class="no-data">No drivers available at the moment.</div>';
+            driversSection.innerHTML += '<div class="no-data">No drivers found in the system.</div>';
         } else {
             drivers.forEach(driver => {
-                const driverDiv = document.createElement('div');
-                driverDiv.className = 'driver-card';
-                driverDiv.innerHTML = `
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <strong>${driver.name}</strong>
-                            <div>📞 ${driver.phone}</div>
-                        </div>
-                        <span style="color: green; font-weight: bold;">✅ Available</span>
-                    </div>
-                `;
-                driversSection.appendChild(driverDiv);
-            });
+    const driverDiv = document.createElement('div');
+    driverDiv.className = 'driver-card';
+    
+    const statusText = driver.status === 'available' ? 
+        '<span style="color: green; font-weight: bold;">✅ Available</span>' : 
+        '<span style="color: red; font-weight: bold;">❌ Busy</span>';
+    
+    driverDiv.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <strong>${driver.name}</strong>
+                <div>📞 ${driver.phone}</div>
+            </div>
+            ${statusText}
+        </div>
+    `;
+    driversSection.appendChild(driverDiv);
+});
         }
         
     } catch (error) {
@@ -74,10 +80,31 @@ async function loadMunicipalData() {
 }
 
 // Show driver selection modal
-function showDriverSelection(binId) {
-    // Simple driver selection (always uses driver 1 for demo)
-    if (confirm(`Assign a driver to bin ${binId}?`)) {
-        assignDriver(binId, 1); // Using driver ID 1 for demo
+async function showDriverSelection(binId) {
+    try {
+        // Get ALL drivers to show who's available
+        const response = await fetch('http://localhost:3000/api/all-drivers');
+        const drivers = await response.json();
+        
+        const availableDrivers = drivers.filter(driver => driver.status === 'available');
+        
+        if (availableDrivers.length === 0) {
+            alert('❌ No available drivers at the moment! All drivers are busy.');
+            return;
+        }
+        
+        // Show driver selection
+        const driverList = availableDrivers.map(driver => 
+            `${driver.name} (📞 ${driver.phone})`
+        ).join('\n');
+        
+        if (confirm(`Assign bin ${binId} to available driver?\n\nAvailable Drivers:\n${driverList}`)) {
+            // Use first available driver for demo
+            assignDriver(binId, availableDrivers[0].id);
+        }
+    } catch (error) {
+        console.error('Error loading drivers:', error);
+        alert('Error loading driver information');
     }
 }
 

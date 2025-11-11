@@ -15,7 +15,7 @@ CREATE TABLE bins (
     last_updated TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- Table for drivers
+-- Table for drivers (ONLY for task assignment, NOT for login)
 CREATE TABLE drivers (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(50) NOT NULL,
@@ -36,15 +36,7 @@ CREATE TABLE tasks (
     FOREIGN KEY (driver_id) REFERENCES drivers(id)
 );
 
--- Create a user for municipal officers
-CREATE TABLE municipal_officers (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    username VARCHAR(50) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    name VARCHAR(100) NOT NULL
-);
-
--- Add login users table
+-- SINGLE table for ALL user logins
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
     username VARCHAR(50) UNIQUE NOT NULL,
@@ -66,20 +58,19 @@ INSERT INTO bins (bin_id, location, latitude, longitude) VALUES
 ('BIN009', 'Office Complex', 28.6209, 77.2895),
 ('BIN010', 'Stadium Entrance', 28.6219, 77.2995);
 
--- Insert sample drivers
+-- Insert sample drivers (names MUST match users table)
 INSERT INTO drivers (name, phone) VALUES
 ('Raj Kumar', '9876543210'),
-('Amit Sharma', '9876543211'),
-('Priya Singh', '9876543212');
+('Anita Sharma', '9876543211'),
+('Suresh Patel', '9876543212');
 
--- Insert sample municipal officer
-INSERT INTO municipal_officers (username, password, name) VALUES
-('officer1', MD5('password123'), 'Municipal Officer');
-
--- Insert demo users
+-- Insert ALL users for login
 INSERT INTO users (username, password, role, name) VALUES
-('public', 'demo', 'user', 'Public User'),
-('officer1', MD5('password123'), 'municipal', 'Municipal Officer'),
-('driver1', 'demo', 'driver', 'Driver Raj'),
-('user1', 'demo', 'user', 'John Doe'),
-('driver2', 'demo', 'driver', 'Amit Sharma');
+('john_public', 'user123', 'user', 'John Sharma'),
+('priya_citizen', 'user123', 'user', 'Priya Verma'),
+('amit_resident', 'user123', 'user', 'Amit Kumar'),
+('officer_rohit', 'pass123', 'municipal', 'Rohan Singh'),
+('officer_neha', 'pass123', 'municipal', 'Neha Gupta'),
+('driver_raj', 'drive123', 'driver', 'Raj Kumar'),
+('driver_anita', 'drive123', 'driver', 'Anita Sharma'),
+('driver_suresh', 'drive123', 'driver', 'Suresh Patel');

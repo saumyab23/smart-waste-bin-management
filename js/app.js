@@ -18,39 +18,48 @@ document.addEventListener('DOMContentLoaded', function() {
 
 async function handleLogin(e) {
     e.preventDefault();
+    console.log('Login form submitted!');
     
     const username = document.getElementById('username').value;
     const password = document.getElementById('password').value;
     const role = document.getElementById('role').value;
     
     const messageDiv = document.getElementById('loginMessage');
+    messageDiv.innerHTML = 'Logging in...';
+    messageDiv.className = 'message info';
+    
+    console.log('Sending login request:', { username, role });
     
     try {
-        // Simple authentication (for demo purposes)
-        if (role === 'municipal') {
-            // Check municipal officer credentials
-            if (username === 'officer1' && password === 'password123') {
-                currentUser = { username, role, name: 'Municipal Officer' };
-            } else {
-                throw new Error('Invalid municipal officer credentials');
-            }
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username, password, role })
+        });
+        
+        const data = await response.json();
+        console.log('Login response:', data);
+        
+        if (data.success) {
+            currentUser = data.user;
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            messageDiv.innerHTML = '✅ Login successful! Redirecting...';
+            messageDiv.className = 'message success';
+            
+            // Redirect to main application
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1000);
+            
         } else {
-            // For user and driver, any credentials work in demo
-            currentUser = { 
-                username, 
-                role, 
-                name: role === 'user' ? 'Public User' : 'Driver'
-            };
+            messageDiv.innerHTML = `❌ Login failed: ${data.message}`;
+            messageDiv.className = 'message error';
         }
-        
-        // Save to localStorage
-        localStorage.setItem('currentUser', JSON.stringify(currentUser));
-        
-        // Redirect to main application
-        window.location.href = 'index.html';
-        
     } catch (error) {
-        messageDiv.innerHTML = `Error: ${error.message}`;
+        console.error('Login error:', error);
+        messageDiv.innerHTML = `❌ Network error: ${error.message}`;
         messageDiv.className = 'message error';
     }
 }

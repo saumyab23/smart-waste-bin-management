@@ -42,23 +42,15 @@ db.on('error', (err) => {
     console.log('Database error: ' + err.message);
 });
 
-// Login API
+// Login API - USING SINGLE USERS TABLE FOR ALL
 app.post('/api/login', (req, res) => {
     const { username, password, role } = req.body;
     
     console.log('Login attempt:', { username, role });
     
-    let query = '';
-    let params = [];
-    
-    if (role === 'municipal') {
-        query = 'SELECT * FROM municipal_officers WHERE username = ? AND password = MD5(?)';
-        params = [username, password];
-    } else {
-        // For user and driver, simple demo authentication
-        query = 'SELECT * FROM users WHERE username = ? AND password = ? AND role = ?';
-        params = [username, password, role];
-    }
+    // SINGLE query for ALL roles
+    const query = 'SELECT * FROM users WHERE username = ? AND password = ? AND role = ?';
+    const params = [username, password, role];
     
     db.execute(query, params, (err, results) => {
         if (err) {
@@ -68,25 +60,24 @@ app.post('/api/login', (req, res) => {
         
         if (results.length > 0) {
             const user = results[0];
-            console.log('Login successful for:', user.username);
+            console.log('Login successful for:', user.name);
             res.json({
                 success: true,
                 user: {
                     username: user.username,
-                    role: role,
-                    name: user.name || user.username
+                    role: user.role,
+                    name: user.name
                 }
             });
         } else {
             console.log('Login failed for:', username);
             res.json({
                 success: false,
-                message: 'Invalid credentials'
+                message: 'Invalid credentials for selected role'
             });
         }
     });
 });
-
 // API to receive sensor data from Simulator
 app.post('/api/sensor-data', (req, res) => {
     const { bin_id, distance, gas_level } = req.body;
